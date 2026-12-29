@@ -7,7 +7,9 @@ from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
 class Base(DeclarativeBase):
-    pass
+    # Fetch server-generated values (e.g. updated_at) during flush. Lazy loading them
+    # afterwards raises MissingGreenlet under the async engine.
+    __mapper_args__ = {"eager_defaults": True}
 
 
 class TimestampMixin:

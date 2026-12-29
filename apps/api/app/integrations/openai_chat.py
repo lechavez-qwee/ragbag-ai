@@ -56,6 +56,6 @@ class OpenAIChatProvider(ChatCompletionProvider):
 
         return AsyncOpenAI(
             api_key=settings.api_key.get_secret_value(),
-            base_url=settings.base_url,
+            base_url=settings.base_url or None,
             timeout=settings.timeout_seconds,
         )

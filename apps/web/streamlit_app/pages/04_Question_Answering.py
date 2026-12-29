@@ -57,33 +57,37 @@ if submitted and question.strip():
                 result = client.qa.ask(query=question, mode=mode, top_k=top_k)
         record_activity("Question answered", question[:80])
         st.session_state.qa_messages.append({"role": "assistant", "content": result.answer})
-
-        render_section_header("Latest Answer")
-        html_block(f'<div class="glass-card">{result.answer}</div>')
-
-        badge_cols = st.columns(3)
-        with badge_cols[0]:
-            render_confidence_badge(result.confidence)
-        with badge_cols[1]:
-            render_provider_badge(result.llm_provider, result.llm_model)
-        with badge_cols[2]:
-            st.caption(f"Finish reason: {result.finish_reason or '—'}")
-
-        with st.expander("Retrieved context", expanded=False):
-            if result.context_preview:
-                st.text_area("Context", result.context_preview, height=180, label_visibility="collapsed")
-
-        with st.expander("Retrieval metadata", expanded=False):
-            st.json(
-                {
-                    "mode": result.retrieval.mode,
-                    "query": result.retrieval.query,
-                    "total_candidates": result.retrieval.total_candidates,
-                    "confidence": format_percent(result.confidence),
-                }
-            )
-
-        render_citation_accordion(result.citations)
+        st.session_state.qa_latest_result = result
         st.rerun()
     except Exception as exc:
         handle_api_error(exc)
+
+# Rendered from session state so the answer and citations survive the rerun above.
+result = st.session_state.get("qa_latest_result")
+if result is not None:
+    render_section_header("Latest Answer")
+    html_block(f'<div class="glass-card">{result.answer}</div>')
+
+    badge_cols = st.columns(3)
+    with badge_cols[0]:
+        render_confidence_badge(result.confidence)
+    with badge_cols[1]:
+        render_provider_badge(result.llm_provider, result.llm_model)
+    with badge_cols[2]:
+        st.caption(f"Finish reason: {result.finish_reason or '—'}")
+
+    with st.expander("Retrieved context", expanded=False):
+        if result.context_preview:
+            st.text_area("Context", result.context_preview, height=180, label_visibility="collapsed")
+
+    with st.expander("Retrieval metadata", expanded=False):
+        st.json(
+            {
+                "mode": result.retrieval.mode,
+                "query": result.retrieval.query,
+                "total_candidates": result.retrieval.total_candidates,
+                "confidence": format_percent(result.confidence),
+            }
+        )
+
+    render_citation_accordion(result.citations)

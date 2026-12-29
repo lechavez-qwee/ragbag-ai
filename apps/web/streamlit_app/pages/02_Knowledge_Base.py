@@ -85,8 +85,10 @@ with tab_upload:
                         metadata={"company": company, "document_type": document_type},
                         chunking={"strategy": "semantic", "max_chunk_size": "800"},
                     )
-                show_success(f"Uploaded {detail.filename}")
                 record_activity("Document uploaded", detail.document_id)
+                with loading("Indexing document..."):
+                    client.documents.index_document(detail.document_id)
+                show_success(f"Uploaded and indexed {detail.filename}")
             except Exception as exc:
                 handle_api_error(exc)
 

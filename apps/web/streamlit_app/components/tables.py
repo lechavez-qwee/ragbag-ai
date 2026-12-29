@@ -5,12 +5,9 @@ import streamlit as st
 
 
 def render_data_table(df: pd.DataFrame, *, height: int | None = None) -> None:
-    st.dataframe(
-        df,
-        use_container_width=True,
-        hide_index=True,
-        height=height,
-    )
+    # Recent Streamlit versions reject height=None, so only pass it when set.
+    options = {} if height is None else {"height": height}
+    st.dataframe(df, use_container_width=True, hide_index=True, **options)
 
 
 def render_records_table(records: list[dict], *, height: int | None = None) -> None:

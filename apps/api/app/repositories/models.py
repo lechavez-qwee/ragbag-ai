@@ -73,8 +73,7 @@ class DocumentChunkModel(TimestampMixin, Base):
         Index(
             "ix_document_chunks_embedding_vector",
             "embedding_vector",
-            postgresql_using="ivfflat",
-            postgresql_with={"lists": 100},
+            postgresql_using="hnsw",
             postgresql_ops={"embedding_vector": "vector_cosine_ops"},
         ),
     )

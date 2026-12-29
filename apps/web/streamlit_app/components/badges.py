@@ -75,6 +75,10 @@ def provider_badge(provider: str | None, model: str | None = None) -> str:
     return status_badge(label, tone="info")
 
 
+def render_provider_badge(provider: str | None, model: str | None = None) -> None:
+    html_block(provider_badge(provider, model))
+
+
 def chip(label: str) -> str:
     return f'<span class="chip">{escape(label)}</span>'
 
